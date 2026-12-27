@@ -9,10 +9,11 @@ export function usePolylineEncoder() {
   const [encodedPolyline, setEncodedPolyline] = useState("");
   const [arrayError, setArrayError] = useState("");
 
-  const handleEncodeArray = () => {
+  const handleEncodeArray = (input: string) => {
+    setArrayInput(input);
     try {
       setArrayError("");
-      const parsed = JSON.parse(arrayInput);
+      const parsed = JSON.parse(input);
 
       let points: Point[] = [];
 

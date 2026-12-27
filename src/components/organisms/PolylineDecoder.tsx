@@ -2,31 +2,24 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { Tab } from "@/types";
+import { InputTab, Tab } from "@/types";
 import { usePolylineDecoder } from "@/hooks/usePolylineDecoder";
 import { usePolylineEncoder } from "@/hooks/usePolylineEncoder";
+import { useWKTDecoder } from "@/hooks/useWKTDecoder";
 import { useInteractiveMap } from "@/hooks/useInteractiveMap";
 import { useClipboard } from "@/hooks/useClipboard";
-import { toGeoJSONPoints, toGeoJSONLineString } from "@/utils/polyline";
+import { encodePolyline, toGeoJSONPoints, toGeoJSONLineString } from "@/utils/polyline";
+import { toWKT } from "@/utils/wkt";
+import { detectInputFormat } from "@/utils/detectFormat";
 import { UI_MESSAGES, PLACEHOLDERS } from "@/constants";
 import TabButton from "../molecules/TabButton";
 import Button from "../atoms/Button";
 import TextArea from "../atoms/TextArea";
 import CodeBlock from "../atoms/CodeBlock";
 import InfoBox from "../atoms/InfoBox";
+import GeometryResult from "./GeometryResult";
 import MapControls from "../molecules/MapControls";
 import { useTranslations } from "next-intl";
-
-const MapView = dynamic(() => import("./MapView"), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-[500px] rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
-      <p className="text-slate-500 dark:text-slate-400">
-        {UI_MESSAGES.MAP_LOADING}
-      </p>
-    </div>
-  ),
-});
 
 const InteractiveMap = dynamic(() => import("./InteractiveMap"), {
   ssr: false,
@@ -67,6 +60,19 @@ export default function PolylineDecoder() {
     handleSwapArrayLatLng,
   } = usePolylineEncoder();
 
+  // WKT (PostGIS) → Pontos
+  const {
+    wktInput,
+    setWktInput,
+    wktGeometry,
+    wktPolyline,
+    wktGeoJSON,
+    wktError,
+    handleDecodeWKT,
+    handleClearWKT,
+    handleSwapWKTLatLng,
+  } = useWKTDecoder();
+
   // Mapa Interativo
   const {
     mapPoints,
@@ -75,6 +81,30 @@ export default function PolylineDecoder() {
     handleClearMapPoints,
     handleClosePolygon,
   } = useInteractiveMap();
+
+  // Detecta o formato do texto, leva para a aba correspondente e decodifica
+  const handleSmartDecode = (rawInput: string, currentTab: InputTab) => {
+    const input = rawInput.trim();
+    const targetTab = detectInputFormat(input) ?? currentTab;
+    const decode = {
+      string: handleDecode,
+      array: handleEncodeArray,
+      wkt: handleDecodeWKT,
+    };
+    const clear = {
+      string: handleClear,
+      array: handleClearArray,
+      wkt: handleClearWKT,
+    };
+
+    if (targetTab !== currentTab) {
+      clear[currentTab]();
+      setActiveTab(targetTab);
+    }
+    decode[targetTab](input);
+  };
+
+  const mapWKT = toWKT(mapPoints);
 
   const geoJSONPoints = toGeoJSONPoints(decodedPoints);
   const geoJSONString = JSON.stringify(
@@ -113,6 +143,12 @@ export default function PolylineDecoder() {
               {t('tabs.arrayToPolyline')}
             </TabButton>
             <TabButton
+              active={activeTab === "wkt"}
+              onClick={() => setActiveTab("wkt")}
+            >
+              {t('tabs.wkt')}
+            </TabButton>
+            <TabButton
               active={activeTab === "map"}
               onClick={() => setActiveTab("map")}
             >
@@ -133,7 +169,10 @@ export default function PolylineDecoder() {
                 />
 
                 <div className="flex gap-3 flex-wrap">
-                  <Button onClick={handleDecode} disabled={!encodedString}>
+                  <Button
+                    onClick={() => handleSmartDecode(encodedString, "string")}
+                    disabled={!encodedString.trim()}
+                  >
                     {t('buttons.decode')}
                   </Button>
                   <Button
@@ -150,46 +189,13 @@ export default function PolylineDecoder() {
                 </div>
 
                 {decodedPoints.length > 0 && (
-                  <div className="space-y-6">
-                    <div>
-                      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                        {t('labels.mapVisualization')}
-                      </label>
-                      <MapView points={decodedPoints} />
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                        {decodedPoints.length} {t('labels.pointsVisualized')}
-                      </p>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <CodeBlock
-                        label={`${t('labels.coordinates')} [lat, lng]:`}
-                        onCopy={() =>
-                          copyToClipboard(
-                            JSON.stringify(decodedPoints, null, 2)
-                          )
-                        }
-                        actions={
-                          <button
-                            onClick={handleSwapLatLng}
-                            className="text-xs px-2 py-1 bg-orange-500 text-white rounded hover:bg-orange-600 transition-colors"
-                            title={t('buttons.invertLatLng')}
-                          >
-                            ⇄ {t('buttons.invertLatLng')}
-                          </button>
-                        }
-                      >
-                        {JSON.stringify(decodedPoints, null, 2)}
-                      </CodeBlock>
-
-                      <CodeBlock
-                        label="GeoJSON Points:"
-                        onCopy={() => copyToClipboard(geoJSONString)}
-                      >
-                        {geoJSONString}
-                      </CodeBlock>
-                    </div>
-                  </div>
+                  <GeometryResult
+                    points={decodedPoints}
+                    polyline={encodePolyline(decodedPoints)}
+                    geoJSON={geoJSONString}
+                    geoJSONLabel="GeoJSON Points"
+                    onSwapLatLng={handleSwapLatLng}
+                  />
                 )}
               </div>
             )}
@@ -206,7 +212,10 @@ export default function PolylineDecoder() {
                 />
 
                 <div className="flex gap-3 flex-wrap">
-                  <Button onClick={handleEncodeArray} disabled={!arrayInput}>
+                  <Button
+                    onClick={() => handleSmartDecode(arrayInput, "array")}
+                    disabled={!arrayInput.trim()}
+                  >
                     {t('buttons.encode')}
                   </Button>
                   <Button variant="secondary" onClick={handleClearArray}>
@@ -215,42 +224,49 @@ export default function PolylineDecoder() {
                 </div>
 
                 {arrayPoints.length > 0 && (
-                  <div className="space-y-6">
-                    <div>
-                      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                        {t('labels.mapVisualization')}
-                      </label>
-                      <MapView points={arrayPoints} />
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                        {arrayPoints.length} {t('labels.pointsVisualized')}
-                      </p>
-                    </div>
+                  <GeometryResult
+                    points={arrayPoints}
+                    polyline={encodedPolyline}
+                    geoJSON={lineStringJSON}
+                    geoJSONLabel="GeoJSON LineString"
+                    onSwapLatLng={handleSwapArrayLatLng}
+                  />
+                )}
+              </div>
+            )}
 
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <CodeBlock
-                        label={`${t('labels.polyline')} ${t('buttons.encode')}:`}
-                        onCopy={() => copyToClipboard(encodedPolyline)}
-                        actions={
-                          <button
-                            onClick={handleSwapArrayLatLng}
-                            className="text-xs px-2 py-1 bg-orange-500 text-white rounded hover:bg-orange-600 transition-colors"
-                            title={t('buttons.invertLatLng')}
-                          >
-                            ⇄ {t('buttons.invertLatLng')}
-                          </button>
-                        }
-                      >
-                        {encodedPolyline}
-                      </CodeBlock>
+            {activeTab === "wkt" && (
+              <div className="space-y-6">
+                <TextArea
+                  label={t('labels.wktInput')}
+                  value={wktInput}
+                  onChange={(e) => setWktInput(e.target.value)}
+                  placeholder={PLACEHOLDERS.WKT_INPUT}
+                  className="h-32"
+                  error={wktError ? t(`messages.${wktError}`) : undefined}
+                />
 
-                      <CodeBlock
-                        label="GeoJSON LineString:"
-                        onCopy={() => copyToClipboard(lineStringJSON)}
-                      >
-                        {lineStringJSON}
-                      </CodeBlock>
-                    </div>
-                  </div>
+                <div className="flex gap-3 flex-wrap">
+                  <Button
+                    onClick={() => handleSmartDecode(wktInput, "wkt")}
+                    disabled={!wktInput.trim()}
+                  >
+                    {t('buttons.decode')}
+                  </Button>
+                  <Button variant="secondary" onClick={handleClearWKT}>
+                    {t('buttons.clear')}
+                  </Button>
+                </div>
+
+                {wktGeometry && (
+                  <GeometryResult
+                    points={wktGeometry.points}
+                    polyline={wktPolyline}
+                    geoJSON={wktGeoJSON}
+                    geoJSONLabel={`GeoJSON ${wktGeometry.type}`}
+                    geometryType={wktGeometry.type}
+                    onSwapLatLng={handleSwapWKTLatLng}
+                  />
                 )}
               </div>
             )}
@@ -295,6 +311,16 @@ export default function PolylineDecoder() {
                     >
                       {mapEncodedPolyline}
                     </CodeBlock>
+
+                    <div className="md:col-span-2">
+                      <CodeBlock
+                        label={`${t('tabs.wkt')}:`}
+                        height="h-32"
+                        onCopy={() => copyToClipboard(mapWKT)}
+                      >
+                        {mapWKT}
+                      </CodeBlock>
+                    </div>
                   </div>
                 )}
               </div>

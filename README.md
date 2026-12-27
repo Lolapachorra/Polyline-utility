@@ -4,6 +4,14 @@ Uma aplicação moderna e eficiente para codificar e decodificar Google Polyline
 
 ## ✨ Funcionalidades
 
+### Detecção automática de formato
+
+Cole polyline, array JSON ou WKT em qualquer aba: ao decodificar, o app identifica o formato, muda para a aba certa e já mostra o resultado.
+
+### Saída em WKT
+
+Todas as abas mostram o resultado em WKT, pronto para o PostGIS: um ponto vira `POINT`, um traçado fechado vira `POLYGON` e os demais, `LINESTRING`.
+
 ### 1. **String → Pontos**
 
 - Decodifica strings polyline codificadas em coordenadas
@@ -23,7 +31,14 @@ Uma aplicação moderna e eficiente para codificar e decodificar Google Polyline
 - Visualização no mapa
 - Exportação em GeoJSON LineString
 
-### 3. **Mapa Interativo**
+### 3. **WKT (PostGIS)**
+
+- Lê `POINT`, `LINESTRING` e `POLYGON` (sem furos) em WKT ou EWKT (`SRID=4326;...`)
+- Visualização no mapa
+- Exportação em coordenadas, GeoJSON e polyline
+- Função de inverter Lat/Lng
+
+### 4. **Mapa Interativo**
 
 - Adicione pontos clicando no mapa
 - Marcadores numerados automáticos
@@ -43,7 +58,7 @@ O projeto segue **MVVM (Model-View-ViewModel)** e **Atomic Design** para máxima
 components/
 ├── atoms/        # Componentes básicos (Button, TextArea, CodeBlock, InfoBox)
 ├── molecules/    # Composições simples (TabButton, MapControls)
-└── organisms/    # Componentes complexos (InteractiveMap, PolylineDecoder)
+└── organisms/    # Componentes complexos (InteractiveMap, GeometryResult, PolylineDecoder)
 ```
 
 ### Custom Hooks (ViewModels)
@@ -52,6 +67,7 @@ components/
 hooks/
 ├── usePolylineDecoder.ts   # Lógica de decodificação
 ├── usePolylineEncoder.ts   # Lógica de codificação
+├── useWKTDecoder.ts        # Leitura de WKT do PostGIS
 ├── useInteractiveMap.ts    # Gerenciamento do mapa
 └── useClipboard.ts         # Utilitário de clipboard
 ```

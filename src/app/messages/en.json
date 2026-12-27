@@ -10,6 +10,7 @@
   "tabs": {
     "stringToPoints": "String to Points",
     "arrayToPolyline": "Array to Polyline",
+    "wkt": "WKT (PostGIS)",
     "interactiveMap": "Interactive Map"
   },
   "buttons": {
@@ -25,6 +26,7 @@
   "labels": {
     "polylineInput": "Paste the polyline string here",
     "arrayInput": "Paste the coordinates array here",
+    "wktInput": "Paste the PostGIS WKT here (POINT, LINESTRING or POLYGON)",
     "result": "Result",
     "coordinates": "Coordinates",
     "polyline": "Polyline",
@@ -39,7 +41,10 @@
   "messages": {
     "copied": "Copied!",
     "error": "Error processing",
-    "invalidFormat": "Invalid format"
+    "invalidFormat": "Invalid format",
+    "invalidWkt": "Invalid WKT. Use POINT (lng lat), LINESTRING (...) or POLYGON ((...)) with a closed ring.",
+    "wktHolesNotSupported": "Polygons with holes (more than one ring) are not supported yet.",
+    "wktOutOfRange": "Coordinates out of range. Use longitude/latitude in degrees (SRID 4326)."
   },
   "footer": {
     "developedWith": "Developed to be easier to use than Google Polyline Encoder"

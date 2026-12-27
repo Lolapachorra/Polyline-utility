@@ -3,7 +3,16 @@ export type Coordinates = [number, number];
 export type Point = Coordinates;
 
 // Tab types
-export type Tab = 'string' | 'array' | 'map';
+export type Tab = 'string' | 'array' | 'wkt' | 'map';
+export type InputTab = Exclude<Tab, 'map'>;
+
+// WKT (PostGIS) geometry
+export type WKTGeometryType = 'Point' | 'LineString' | 'Polygon';
+
+export interface WKTGeometry {
+  type: WKTGeometryType;
+  points: Point[];
+}
 
 // Map view state
 export interface MapViewState {
@@ -40,4 +49,13 @@ export interface InteractiveMapProps {
 
 export interface MapViewProps {
   points: Point[];
+}
+
+export interface GeometryResultProps {
+  points: Point[];
+  polyline: string;
+  geoJSON: string;
+  geoJSONLabel: string;
+  geometryType?: WKTGeometryType;
+  onSwapLatLng: () => void;
 }
