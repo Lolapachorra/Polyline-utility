@@ -10,6 +10,7 @@
   "tabs": {
     "stringToPoints": "字符串转坐标",
     "arrayToPolyline": "数组转 Polyline",
+    "wkt": "WKT (PostGIS)",
     "interactiveMap": "交互式地图"
   },
   "buttons": {
@@ -25,6 +26,7 @@
   "labels": {
     "polylineInput": "在此粘贴 polyline 字符串",
     "arrayInput": "在此粘贴坐标数组",
+    "wktInput": "在此粘贴 PostGIS WKT（POINT、LINESTRING 或 POLYGON）",
     "result": "结果",
     "coordinates": "坐标",
     "polyline": "Polyline",
@@ -39,7 +41,10 @@
   "messages": {
     "copied": "已复制！",
     "error": "处理时出错",
-    "invalidFormat": "格式无效"
+    "invalidFormat": "格式无效",
+    "invalidWkt": "WKT 无效。请使用 POINT (lng lat)、LINESTRING (...) 或闭合的 POLYGON ((...))。",
+    "wktHolesNotSupported": "暂不支持带孔的多边形（多个环）。",
+    "wktOutOfRange": "坐标超出范围。请使用以度为单位的经度/纬度（SRID 4326）。"
   },
   "footer": {
     "developedWith": "开发目的是比 Google Polyline Encoder 更易于使用"

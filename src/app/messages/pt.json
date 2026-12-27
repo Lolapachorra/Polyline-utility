@@ -10,6 +10,7 @@
   "tabs": {
     "stringToPoints": "String para Pontos",
     "arrayToPolyline": "Array para Polyline",
+    "wkt": "WKT (PostGIS)",
     "interactiveMap": "Mapa Interativo"
   },
   "buttons": {
@@ -25,6 +26,7 @@
   "labels": {
     "polylineInput": "Cole a string polyline aqui",
     "arrayInput": "Cole o array de coordenadas aqui",
+    "wktInput": "Cole o WKT do PostGIS aqui (POINT, LINESTRING ou POLYGON)",
     "result": "Resultado",
     "coordinates": "Coordenadas",
     "polyline": "Polyline",
@@ -39,7 +41,10 @@
   "messages": {
     "copied": "Copiado!",
     "error": "Erro ao processar",
-    "invalidFormat": "Formato invalido"
+    "invalidFormat": "Formato invalido",
+    "invalidWkt": "WKT invalido. Use POINT (lng lat), LINESTRING (...) ou POLYGON ((...)) com o anel fechado.",
+    "wktHolesNotSupported": "Poligonos com furos (mais de um anel) ainda nao sao suportados.",
+    "wktOutOfRange": "Coordenadas fora do intervalo. Use longitude/latitude em graus (SRID 4326)."
   },
   "footer": {
     "developedWith": "Desenvolvido com o intuito de ser mais facil de usar que o Google Polyline Encoder"

@@ -33,4 +33,5 @@ export const UI_MESSAGES = {
 export const PLACEHOLDERS = {
   POLYLINE_STRING: 'Ex: _p~iF~ps|U_ulLnnqC_mqNvxq`@',
   ARRAY_INPUT: 'Ex: [[38.5,-120.2],[40.7,-120.95]] ou [{"lat":38.5,"lng":-120.2}]',
+  WKT_INPUT: 'Ex: POINT (-47.0565 -22.9094)',
 } as const;

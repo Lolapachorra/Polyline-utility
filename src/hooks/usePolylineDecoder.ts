@@ -8,10 +8,11 @@ export function usePolylineDecoder() {
   const [decodedPoints, setDecodedPoints] = useState<Point[]>([]);
   const [error, setError] = useState('');
 
-  const handleDecode = () => {
+  const handleDecode = (input: string) => {
+    setEncodedString(input);
     try {
       setError('');
-      const points = decodePolyline(encodedString);
+      const points = decodePolyline(input);
       setDecodedPoints(points);
     } catch {
       setError(UI_MESSAGES.DECODE_ERROR);
